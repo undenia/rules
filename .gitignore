@@ -1,0 +1,7 @@
+# --- Secrets ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
