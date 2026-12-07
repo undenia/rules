@@ -1,5 +1,3 @@
-# Politique de sécurité
+# Security policy
 
-Merci de ne pas signaler de faille dans une issue publique.
-
-Écrivez à security@undenia.com avec une description, les étapes de reproduction et l'impact estimé. Nous accusons réception sous 48 heures et publions un correctif coordonné avec vous.
+Please report vulnerabilities to **security@undenia.com**, never in public issues. See the [full policy](https://github.com/undenia/undenia/blob/main/SECURITY.md).

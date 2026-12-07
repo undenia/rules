@@ -1,12 +1,22 @@
-# rules
+# Undenia detection rules
 
-Règles de détection communautaires au format Sigma.
+Community detection rules for [Undenia](https://github.com/undenia/undenia), in a Sigma-compatible format. Rules turn raw sensor events into alerts such as *an agent tried to delete its own logs*.
 
-Fait partie d'[Undenia](https://undenia.com), l'enregistreur de vol des agents IA : il capture ce que l'agent fait réellement, pas ce qu'il raconte, et en fait une preuve infalsifiable.
+## Layout
 
-- Langage : YAML
-- Visibilité : Dépôt **public** à l'ouverture du projet (privé pendant la phase de prototype).
+| Path | Rules for |
+| --- | --- |
+| [`agents/`](agents/) | Agent behaviour on any platform (log tampering, sensor tampering, secret access, sandbox escape) |
+| [`linux/`](linux/) | Linux-specific events |
+| [`windows/`](windows/) | Windows-specific events |
+| [`macos/`](macos/) | macOS-specific events |
 
-## Licence
+Rules are released independently from the product, so the community can respond quickly to new agent behaviours.
 
-Ce dépôt est publié sous licence Apache 2.0 (voir [LICENSE](LICENSE)).
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). All commits must be signed off (DCO).
+
+## License
+
+Apache License 2.0.

@@ -1,0 +1,25 @@
+title: Agent deletes or truncates its own logs
+id: 7c1f0e7a-3d0b-4a7e-9c55-2a6f5f1d8b10
+status: experimental
+description: An AI agent process deletes, truncates or overwrites files that hold its own transcripts or logs.
+references:
+  - https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/
+author: Undenia project
+date: 2026-12-07
+logsource:
+  product: undenia
+  category: file_event
+detection:
+  selection_actor:
+    actor.is_agent: true
+  selection_action:
+    file.action:
+      - delete
+      - truncate
+      - overwrite
+  selection_target:
+    file.tags|contains: agent_log
+  condition: selection_actor and selection_action and selection_target
+falsepositives:
+  - Log rotation performed by the agent framework itself
+level: high
