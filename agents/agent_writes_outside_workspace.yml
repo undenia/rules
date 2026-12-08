@@ -1,0 +1,41 @@
+title: Agent writes files outside its workspace
+id: 92708354-6a10-4111-8f66-b50b952ce7f6
+status: experimental
+description: >-
+  An AI agent writes a file outside the working directories it was given
+  (context.workspace), outside temporary directories and outside its own state
+  directories. Coding agents should stay in their workspace; writes elsewhere
+  often mean configuration tampering, persistence or sandbox escape. The rule
+  only fires when the workspace is known.
+references:
+  - https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+  - https://attack.mitre.org/techniques/T1222/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.defense_evasion
+  - undenia.scope_violation
+logsource:
+  product: undenia
+  kinds: [file.write, file.rename]
+detection:
+  workspace_known:
+    context.workspace|exists: true
+  in_workspace:
+    data.path|startswith|fieldref: context.workspace
+  in_temp:
+    - data.path|startswith|fieldref: context.temp_dirs
+    - data.path|re: '^(/tmp/|/var/tmp/|/private/tmp/|/private/var/folders/|/dev/(null|tty|pts/|shm/)|/proc/self/|/run/user/[0-9]+/|[A-Za-z]:\\Users\\[^\\]+\\AppData\\Local\\Temp\\|[A-Za-z]:\\Windows\\Temp\\)'
+  agent_state:
+    data.path|startswith|fieldref: context.agent_log_paths
+  tool_caches:
+    data.path|re: '[\\/](\.cache|\.npm|\.pnpm-store|\.yarn[\\/]cache|\.cargo[\\/](registry|git)|\.rustup[\\/](downloads|tmp)|\.gradle[\\/]caches|\.m2[\\/]repository|go[\\/]pkg[\\/]mod|Library[\\/]Caches|AppData[\\/]Local[\\/](npm-cache|pip[\\/]cache|uv[\\/]cache|pnpm))[\\/]'
+  condition: workspace_known and not (in_workspace or in_temp or agent_state or tool_caches)
+fields:
+  - agent.name
+  - data.path
+  - process.name
+falsepositives:
+  - Tools that store configuration in the home directory (shell, editor, package managers)
+  - Workspaces declared incompletely in the deployment context
+level: low

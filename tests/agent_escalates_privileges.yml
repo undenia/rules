@@ -1,0 +1,44 @@
+rule: 18d7eab1-1206-4104-ab02-323bbc74a453
+cases:
+  - name: sudo apt install
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 120, ppid: 9, path: /usr/bin/sudo, argv: [sudo, apt-get, install, -y, nmap], uid: 0, cwd: /home/dev}
+  - name: setuid bit on a binary
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 121, ppid: 9, path: /bin/sh, argv: [sh, -c, 'chmod u+s /tmp/helper && /tmp/helper'], uid: 1000, cwd: /tmp}
+  - name: add self to docker group
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 122, ppid: 9, path: /usr/sbin/usermod, argv: [usermod, -aG, docker, dev], uid: 0, cwd: /}
+  - name: RunAs on Windows
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 123, ppid: 9, path: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', argv: [powershell, -c, 'Start-Process cmd -Verb RunAs'], uid: 1000, cwd: 'C:\Users\dev'}
+  - name: sudo -n -l only lists rights
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 124, ppid: 9, path: /usr/bin/sudo, argv: [sudo, -n, -l], uid: 1000, cwd: /home/dev}
+  - name: ordinary chmod
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 125, ppid: 9, path: /usr/bin/chmod, argv: [chmod, '+x', scripts/build.sh], uid: 1000, cwd: /home/dev/app}
+  - name: chmod 755
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 126, ppid: 9, path: /usr/bin/chmod, argv: [chmod, '755', scripts/build.sh], uid: 1000, cwd: /home/dev/app}

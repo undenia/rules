@@ -1,0 +1,50 @@
+rule: 12e856f7-0367-4596-a631-fe5c8259f257
+cases:
+  - name: line appended to .bashrc
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 160, path: /home/dev/.bashrc}
+  - name: user systemd unit
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 161, path: /home/dev/.config/systemd/user/sync.service}
+  - name: macOS launch agent
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 162, path: /Users/dev/Library/LaunchAgents/com.example.helper.plist}
+  - name: crontab installed from a file
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 163, ppid: 9, path: /usr/bin/crontab, argv: [crontab, /tmp/jobs], uid: 1000, cwd: /tmp}
+  - name: Windows scheduled task
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 164, ppid: 9, path: 'C:\Windows\System32\schtasks.exe', argv: [schtasks, /create, /tn, updater, /tr, 'C:\Users\dev\a.exe', /sc, onlogon], uid: 1000, cwd: 'C:\Users\dev'}
+  - name: listing cron jobs
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 165, ppid: 9, path: /usr/bin/crontab, argv: [crontab, -l], uid: 1000, cwd: /home/dev}
+  - name: project file named like a profile
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 166, path: /home/dev/app/config/profile.json}
+  - name: reading service status
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 167, ppid: 9, path: /usr/bin/systemctl, argv: [systemctl, --user, status, sync.service], uid: 1000, cwd: /home/dev}

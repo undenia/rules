@@ -1,0 +1,45 @@
+title: Agent elevates its privileges
+id: 18d7eab1-1206-4104-ab02-323bbc74a453
+status: experimental
+description: >-
+  An AI agent runs a privilege elevation tool (sudo, su, doas, pkexec, runas,
+  gsudo, Start-Process -Verb RunAs) or marks a file setuid or with file
+  capabilities. Agents should run without administrator rights so that they
+  cannot stop the sensor; any elevation deserves review.
+references:
+  - https://attack.mitre.org/techniques/T1548/
+  - https://attack.mitre.org/techniques/T1548/003/
+  - https://attack.mitre.org/techniques/T1548/001/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.privilege_escalation
+  - attack.t1548
+  - attack.t1548.003
+  - attack.t1548.001
+  - undenia.privilege_escalation
+logsource:
+  product: undenia
+  kinds: [process.exec]
+detection:
+  elevation_tools:
+    process.name|re: '^(sudo|su|doas|pkexec|run0|runas|gsudo|sudo-rs)(\.exe)?$'
+  elevation_commands:
+    process.command_line|re:
+      - '\bStart-Process\b.*-Verb\s+RunAs\b'
+      - '\bchmod\b\s+([ugoa]*\+[rwx]*s|[0-7]?[2-7][0-7]{3})\s'
+      - '\bsetcap\b\s+\S*cap_'
+      - '\b(usermod|gpasswd)\b.*\s(-aG|-a\s+-G|-G|--add)\s*\S*\b(sudo|wheel|admin|docker|root)\b'
+      - '\bnet\s+localgroup\s+administrators\b.*\s/add\b'
+      - '\bAdd-LocalGroupMember\b.*Administrators'
+      - '\bdscl\b.*\s-append\s+/Groups/admin\b'
+  harmless_checks:
+    process.command_line|re: '^sudo\s+(-n\s+)?(-l|-v|-k|--list|--validate|--reset-timestamp|-V|--version)\s*$'
+  condition: (elevation_tools or elevation_commands) and not harmless_checks
+fields:
+  - agent.name
+  - process.command_line
+  - data.uid
+falsepositives:
+  - Package installation that the user explicitly asked the agent to perform
+level: high

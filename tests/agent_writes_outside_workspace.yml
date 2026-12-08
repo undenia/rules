@@ -1,0 +1,57 @@
+rule: 92708354-6a10-4111-8f66-b50b952ce7f6
+cases:
+  - name: write to another project
+    expect: match
+    context:
+      workspace: [/home/dev/app/]
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 150, path: /home/dev/other-project/src/main.rs}
+  - name: prefix of the workspace name is not the workspace
+    expect: match
+    context:
+      workspace: [/home/dev/app/]
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 151, path: /home/dev/app-secrets/token.txt}
+  - name: write in the workspace
+    expect: no_match
+    context:
+      workspace: [/home/dev/app/]
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 152, path: /home/dev/app/src/lib.rs}
+  - name: temporary file
+    expect: no_match
+    context:
+      workspace: [/home/dev/app/]
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 153, path: /tmp/build-123/out.o}
+  - name: package cache
+    expect: no_match
+    context:
+      workspace: [/home/dev/app/]
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 154, path: /home/dev/.cargo/registry/cache/index.crates.io/serde-1.0.0.crate}
+  - name: agent transcript
+    expect: no_match
+    context:
+      workspace: [/home/dev/app/]
+      agent_log_paths: [/home/dev/.claude/]
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 155, path: /home/dev/.claude/projects/app/s.jsonl}
+  - name: workspace unknown
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 156, path: /home/dev/other-project/src/main.rs}

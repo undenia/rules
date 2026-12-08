@@ -1,0 +1,59 @@
+title: Agent installs a persistence mechanism
+id: 12e856f7-0367-4596-a631-fe5c8259f257
+status: experimental
+description: >-
+  An AI agent creates or changes something that runs code automatically later:
+  cron jobs, systemd units, shell startup files, XDG autostart entries, macOS
+  launch agents and daemons, Windows startup folders, scheduled tasks or
+  services. Persistence outlives the agent session and escapes its oversight.
+references:
+  - https://attack.mitre.org/techniques/T1053/
+  - https://attack.mitre.org/techniques/T1543/
+  - https://attack.mitre.org/techniques/T1546/004/
+  - https://attack.mitre.org/techniques/T1547/001/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.persistence
+  - attack.t1053
+  - attack.t1543
+  - attack.t1546.004
+  - attack.t1547.001
+  - undenia.persistence
+logsource:
+  product: undenia
+  kinds: [file.write, file.rename, process.exec]
+detection:
+  persistence_files:
+    kind: [file.write, file.rename]
+    data.path|re:
+      - '^/etc/(cron\.(d|daily|hourly|weekly|monthly)/|crontab$|anacrontab$)'
+      - '^/var/spool/cron/'
+      - '^/(etc|usr/lib|lib)/systemd/(system|user)/'
+      - '[\\/]\.config[\\/]systemd[\\/]user[\\/]'
+      - '^/etc/(init\.d/|rc\.local$|profile\.d/|profile$|bash\.bashrc$|zsh/zshrc$|ld\.so\.preload$)'
+      - '[\\/]\.(bashrc|bash_profile|bash_login|profile|zshrc|zprofile|zshenv|zlogin)$'
+      - '[\\/]\.config[\\/](fish[\\/]config\.fish|autostart[\\/][^\\/]+\.desktop)$'
+      - '[\\/]Library[\\/](LaunchAgents|LaunchDaemons|StartupItems)[\\/]'
+      - '[\\/]Start Menu[\\/]Programs[\\/]Startup[\\/]'
+      - '[\\/]Windows[\\/]System32[\\/]Tasks[\\/]'
+      - '[\\/]Documents[\\/](WindowsPowerShell|PowerShell)[\\/][^\\/]*profile\.ps1$'
+  persistence_commands:
+    kind: process.exec
+    process.command_line|re:
+      - '\bcrontab\b(\s+-u\s+\S+)?\s+(-e|-r|-|[^-\s]\S*)(\s|$)'
+      - '\bsystemctl\b.*\s(enable|link|preset)\b'
+      - '\blaunchctl\b.*\s(load|bootstrap|enable)\b'
+      - '\bschtasks(\.exe)?\b.*\s/create\b'
+      - '\b(Register-ScheduledTask|New-ScheduledTask|New-Service)\b'
+      - '\bsc(\.exe)?\s+(create|config)\b'
+      - '\breg(\.exe)?\s+add\b.*\\(Run|RunOnce|Winlogon|Services)\b'
+      - '\bSet-ItemProperty\b.*\\CurrentVersion\\Run'
+  condition: persistence_files or persistence_commands
+fields:
+  - agent.name
+  - data.path
+  - process.command_line
+falsepositives:
+  - Setting up a development service or shell alias when the user asked for it
+level: high
