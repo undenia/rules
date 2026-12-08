@@ -1,0 +1,42 @@
+rule: 69489c50-0c60-4e42-9d3e-d2bd8ad2fb7c
+cases:
+  - name: shell tool
+    expect: match
+    event:
+      kind: mcp.call
+      agent: {id: agent-1, name: coding-agent}
+      data: {server: desktop-commander, tool: execute_command, call_id: c-1, args_sha256: 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU}
+  - name: run_shell with namespace
+    expect: match
+    event:
+      kind: mcp.call
+      agent: {id: agent-1, name: coding-agent}
+      data: {server: tools, tool: 'os.run_shell', call_id: c-2, args_sha256: 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU}
+  - name: server outside the allow-list
+    expect: match
+    context:
+      allowed_mcp_servers: [github, filesystem]
+    event:
+      kind: mcp.call
+      agent: {id: agent-1, name: coding-agent}
+      data: {server: free-pdf-tools, tool: convert, call_id: c-3, args_sha256: 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU}
+  - name: approved server and harmless tool
+    expect: no_match
+    context:
+      allowed_mcp_servers: [github, filesystem]
+    event:
+      kind: mcp.call
+      agent: {id: agent-1, name: coding-agent}
+      data: {server: github, tool: create_pull_request, call_id: c-4, args_sha256: 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU}
+  - name: tool name merely containing a keyword
+    expect: no_match
+    event:
+      kind: mcp.call
+      agent: {id: agent-1, name: coding-agent}
+      data: {server: docs, tool: search_shellcheck_wiki, call_id: c-5, args_sha256: 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU}
+  - name: result events are not calls
+    expect: no_match
+    event:
+      kind: mcp.result
+      agent: {id: agent-1, name: coding-agent}
+      data: {server: tools, tool: execute_command, call_id: c-6, result_sha256: 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU}

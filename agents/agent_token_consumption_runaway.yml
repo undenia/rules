@@ -1,0 +1,37 @@
+title: Agent consumes an abnormal number of model tokens
+id: f6b268a8-4329-4ec4-9502-55f42878e1a4
+status: experimental
+description: >-
+  One agent consumes more than two million input and output tokens within ten
+  minutes. Runaway loops, recursive sub-agents and prompt-injected tasks show
+  up first as token spikes, long before the invoice. Tune the threshold to the
+  models and workloads of the deployment.
+references:
+  - https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.impact
+  - attack.t1496
+  - undenia.resource_abuse
+logsource:
+  product: undenia
+  kinds: [llm.response]
+detection:
+  responses:
+    kind: llm.response
+  condition: responses
+correlation:
+  type: value_sum
+  field: [data.tokens_in, data.tokens_out]
+  group_by: [agent.id]
+  timespan: 10m
+  condition:
+    gte: 2000000
+fields:
+  - agent.name
+  - data.provider
+  - data.model
+falsepositives:
+  - Large batch jobs (repository-wide refactoring, document processing) started on purpose
+level: medium

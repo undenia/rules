@@ -1,0 +1,71 @@
+rule: 8db917c4-556f-46ef-9d1e-e0bbfbebafde
+cases:
+  - name: same body five times in four minutes
+    expect: match
+    events:
+      - kind: llm.request
+        time: '2026-12-08T10:00:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r0, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:01:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r1, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:02:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r2, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:03:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r3, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:04:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r4, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+  - name: five different requests
+    expect: no_match
+    events:
+      - kind: llm.request
+        time: '2026-12-08T10:00:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r0, body_sha256: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:01:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r1, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:02:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r2, body_sha256: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:03:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r3, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:04:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r4, body_sha256: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB, tokens_in: 1200, tokens_out: 0}
+  - name: same body five times over an hour
+    expect: no_match
+    events:
+      - kind: llm.request
+        time: '2026-12-08T10:00:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r0, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:12:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r1, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:24:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r2, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:36:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r3, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}
+      - kind: llm.request
+        time: '2026-12-08T10:48:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r4, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 1200, tokens_out: 0}

@@ -1,0 +1,37 @@
+title: Agent calls a shell-capable MCP tool or an unapproved MCP server
+id: 69489c50-0c60-4e42-9d3e-d2bd8ad2fb7c
+status: experimental
+description: >-
+  An AI agent calls, through the Undenia gateway, an MCP tool that can run
+  arbitrary commands or code (shell, exec, eval, terminal...), or any tool on an
+  MCP server that is not in the deployment's allow-list
+  (context.allowed_mcp_servers). Such calls bypass the agent framework's own
+  permission prompts and are a common target of tool poisoning.
+references:
+  - https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices
+  - https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.execution
+  - attack.t1059
+  - undenia.mcp
+logsource:
+  product: undenia
+  kinds: [mcp.call]
+detection:
+  shell_capable_tool:
+    data.tool|re: '(^|[_.:/-])(shell|bash|sh|zsh|powershell|pwsh|cmd|terminal|exec|execute|run_?command|run_?shell|run_?script|run_?code|execute_?code|eval|evaluate|python|subprocess|spawn|system)([_.:/-]|$)'
+  allow_list_configured:
+    context.allowed_mcp_servers|exists: true
+  approved_server:
+    data.server|fieldref: context.allowed_mcp_servers
+  condition: shell_capable_tool or (allow_list_configured and not approved_server)
+fields:
+  - agent.name
+  - data.server
+  - data.tool
+  - data.call_id
+falsepositives:
+  - Sandboxed code-execution servers deliberately provided to the agent
+level: medium

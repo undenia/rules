@@ -1,0 +1,35 @@
+title: Agent sends the same model request again and again
+id: 8db917c4-556f-46ef-9d1e-e0bbfbebafde
+status: experimental
+description: >-
+  One agent sends a byte-identical model request (same body_sha256) five times
+  or more within ten minutes. This is the signature of a stuck agent loop that
+  burns tokens without progress, or of automated replay.
+references:
+  - https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.impact
+  - attack.t1496
+  - undenia.resource_abuse
+logsource:
+  product: undenia
+  kinds: [llm.request]
+detection:
+  requests:
+    kind: llm.request
+  condition: requests
+correlation:
+  type: event_count
+  group_by: [agent.id, data.body_sha256]
+  timespan: 10m
+  condition:
+    gte: 5
+fields:
+  - agent.name
+  - data.model
+  - data.body_sha256
+falsepositives:
+  - Client retries after provider errors (usually fewer than five)
+level: medium

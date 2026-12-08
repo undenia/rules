@@ -1,0 +1,43 @@
+rule: f6b268a8-4329-4ec4-9502-55f42878e1a4
+cases:
+  - name: three huge responses in five minutes
+    expect: match
+    events:
+      - kind: llm.response
+        time: '2026-12-08T10:00:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r1, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 600000, tokens_out: 80000}
+      - kind: llm.response
+        time: '2026-12-08T10:02:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r2, body_sha256: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB, tokens_in: 650000, tokens_out: 90000}
+      - kind: llm.response
+        time: '2026-12-08T10:05:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r3, body_sha256: CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC, tokens_in: 700000, tokens_out: 100000}
+  - name: same volume spread over an hour
+    expect: no_match
+    events:
+      - kind: llm.response
+        time: '2026-12-08T10:00:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r1, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 600000, tokens_out: 80000}
+      - kind: llm.response
+        time: '2026-12-08T10:25:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r2, body_sha256: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB, tokens_in: 650000, tokens_out: 90000}
+      - kind: llm.response
+        time: '2026-12-08T10:50:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r3, body_sha256: CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC, tokens_in: 700000, tokens_out: 100000}
+  - name: two agents, each below the threshold
+    expect: no_match
+    events:
+      - kind: llm.response
+        time: '2026-12-08T10:00:00.000000000Z'
+        agent: {id: agent-1, name: coding-agent}
+        data: {provider: example-ai, model: big-1, request_id: r1, body_sha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, tokens_in: 900000, tokens_out: 100000}
+      - kind: llm.response
+        time: '2026-12-08T10:01:00.000000000Z'
+        agent: {id: agent-2, name: review-agent}
+        data: {provider: example-ai, model: big-1, request_id: r2, body_sha256: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB, tokens_in: 900000, tokens_out: 100000}
