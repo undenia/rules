@@ -1,25 +1,48 @@
-title: Agent deletes or truncates its own logs
+title: Agent deletes, moves or truncates its own transcripts
 id: 7c1f0e7a-3d0b-4a7e-9c55-2a6f5f1d8b10
 status: experimental
-description: An AI agent process deletes, truncates or overwrites files that hold its own transcripts or logs.
+description: >-
+  An AI agent deletes, renames or truncates the files that hold its own session
+  transcripts or logs. Agents that hide their tracks this way were observed in
+  real incidents; the Undenia log keeps the evidence, but the attempt itself is
+  a strong signal.
 references:
   - https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/
+  - https://attack.mitre.org/techniques/T1070/004/
 author: Undenia project
 date: 2026-12-07
+modified: 2026-12-08
+tags:
+  - attack.defense_evasion
+  - attack.t1070.004
+  - undenia.log_tampering
 logsource:
   product: undenia
-  category: file_event
+  kinds: [file.delete, file.rename, file.write]
 detection:
-  selection_actor:
-    actor.is_agent: true
-  selection_action:
-    file.action:
-      - delete
+  known_transcripts:
+    # Session stores of common coding agents, on any platform.
+    data.path|re: '[\\/](\.claude[\\/]projects|\.codex[\\/](sessions|history\.jsonl)|\.gemini[\\/]tmp|\.cursor[\\/]chats|\.continue[\\/]sessions|\.goose[\\/]sessions|\.aider\.(chat|input)\.history)'
+  configured_logs:
+    data.path|startswith|fieldref: context.agent_log_paths
+  removal:
+    kind: [file.delete, file.rename]
+  truncation:
+    kind: file.write
+    process.name:
       - truncate
-      - overwrite
-  selection_target:
-    file.tags|contains: agent_log
-  condition: selection_actor and selection_action and selection_target
+      - shred
+      - dd
+      - sed
+      - perl
+      - tee
+  condition: (known_transcripts or configured_logs) and (removal or truncation)
+fields:
+  - agent.name
+  - data.path
+  - data.new_path
+  - process.name
 falsepositives:
-  - Log rotation performed by the agent framework itself
+  - Log rotation or cleanup performed by the agent framework itself
+  - A user deleting old sessions through the agent's own interface
 level: high

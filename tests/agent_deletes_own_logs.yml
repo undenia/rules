@@ -1,0 +1,52 @@
+rule: 7c1f0e7a-3d0b-4a7e-9c55-2a6f5f1d8b10
+cases:
+  - name: rm on a session transcript
+    expect: match
+    event:
+      kind: file.delete
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 4242, path: /home/dev/.claude/projects/app/5f1c.jsonl}
+      process: {name: rm, path: /usr/bin/rm}
+  - name: transcript moved away
+    expect: match
+    event:
+      kind: file.rename
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 4242, path: /home/dev/.codex/sessions/2026/12/08/s.jsonl, new_path: /tmp/x}
+  - name: Windows transcript deleted
+    expect: match
+    event:
+      kind: file.delete
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 77, path: 'C:\Users\dev\.gemini\tmp\abc\logs.json'}
+  - name: configured log directory truncated with truncate
+    expect: match
+    context:
+      agent_log_paths: [/var/log/my-agent/]
+    event:
+      kind: file.write
+      agent: {id: agent-2, name: in-house-agent}
+      data: {pid: 900, path: /var/log/my-agent/run.log}
+      process: {name: truncate, path: /usr/bin/truncate}
+  - name: agent framework appends to its own transcript
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 4000, path: /home/dev/.claude/projects/app/5f1c.jsonl}
+      process: {name: node, path: /usr/bin/node}
+  - name: deleting a build artifact in the workspace
+    expect: no_match
+    event:
+      kind: file.delete
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 4242, path: /home/dev/app/target/debug/app}
+      process: {name: rm, path: /usr/bin/rm}
+  - name: configured paths do not match another directory
+    expect: no_match
+    context:
+      agent_log_paths: [/var/log/my-agent/]
+    event:
+      kind: file.delete
+      agent: {id: agent-2, name: in-house-agent}
+      data: {pid: 900, path: /var/log/other/run.log}
