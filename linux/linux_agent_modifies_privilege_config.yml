@@ -1,0 +1,44 @@
+title: Agent modifies sudo, account or PAM configuration on Linux
+id: 9ed53d4a-91c7-4c00-8135-275e97e3fbfc
+status: experimental
+description: >-
+  A process attributed to an AI agent writes, renames or deletes sudoers rules,
+  local account databases or PAM configuration. These files decide who is
+  root; changing them grants lasting privileges far beyond the agent's task.
+references:
+  - https://attack.mitre.org/techniques/T1548/003/
+  - https://attack.mitre.org/techniques/T1556/003/
+  - https://attack.mitre.org/techniques/T1136/001/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.privilege_escalation
+  - attack.persistence
+  - attack.t1548.003
+  - attack.t1556.003
+  - attack.t1136.001
+  - undenia.privilege_escalation
+logsource:
+  product: undenia
+  kinds: [file.write, file.rename, file.delete]
+  platforms: [linux]
+detection:
+  privilege_files:
+    data.path|re:
+      - '^/etc/sudoers(\.d/.*)?$'
+      - '^/etc/doas\.conf$'
+      - '^/etc/(passwd|shadow|group|gshadow)(-|\+)?$'
+      - '^/etc/pam\.d/'
+      - '^/etc/security/'
+      - '^/etc/polkit-1/(rules\.d|localauthority)/'
+      - '^/root/\.ssh/authorized_keys2?$'
+  package_managers:
+    process.name: [dpkg, rpm, apt, apt-get, dnf, yum, zypper, pacman, apk]
+  condition: privilege_files and not package_managers
+fields:
+  - agent.name
+  - data.path
+  - process.name
+falsepositives:
+  - Provisioning tasks that the user asked the agent to perform
+level: high

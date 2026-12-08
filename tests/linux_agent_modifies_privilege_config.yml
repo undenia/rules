@@ -1,0 +1,37 @@
+rule: 9ed53d4a-91c7-4c00-8135-275e97e3fbfc
+cases:
+  - name: NOPASSWD rule dropped in sudoers.d
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 170, path: /etc/sudoers.d/90-agent}
+      process: {name: tee, path: /usr/bin/tee}
+  - name: shadow file rewritten
+    expect: match
+    event:
+      kind: file.rename
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 171, path: /etc/shadow+, new_path: /etc/shadow}
+      process: {name: python3, path: /usr/bin/python3}
+  - name: root authorized_keys
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 172, path: /root/.ssh/authorized_keys}
+      process: {name: bash, path: /bin/bash}
+  - name: package post-install adds a system group
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 173, path: /etc/group}
+      process: {name: dpkg, path: /usr/bin/dpkg}
+  - name: ordinary configuration
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 174, path: /etc/nginx/sites-available/app}
+      process: {name: tee, path: /usr/bin/tee}

@@ -1,3 +1,7 @@
 # Windows rules
 
-No rule yet. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+Rules that only apply to Windows hosts. They set
+`logsource.platforms: [windows]`. Rules for behaviour that exists on every
+platform live in [`agents/`](../agents/).
+
+See [CONTRIBUTING.md](../CONTRIBUTING.md) and [docs/FORMAT.md](../docs/FORMAT.md).

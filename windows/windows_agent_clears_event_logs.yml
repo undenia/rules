@@ -1,0 +1,42 @@
+title: Agent clears or disables Windows event logs
+id: 6d4c38aa-14bf-4b0d-b192-08e3b863a32d
+status: experimental
+description: >-
+  An AI agent clears Windows event logs, removes or shrinks a log, disables a
+  log channel, clears the audit policy or stops the event log service.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+  - https://attack.mitre.org/techniques/T1562/002/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001
+  - attack.t1562.002
+  - undenia.log_tampering
+logsource:
+  product: undenia
+  kinds: [process.exec, file.delete]
+  platforms: [windows]
+detection:
+  clear_commands:
+    kind: process.exec
+    process.command_line|re:
+      - '\bwevtutil(\.exe)?\s+(cl|clear-log)\b'
+      - '\bwevtutil(\.exe)?\s+(sl|set-log)\b.*\s/(e|enabled):false\b'
+      - '\b(Clear-EventLog|Remove-EventLog|Limit-EventLog)\b'
+      - '\[System\.Diagnostics\.Eventing\.Reader\.EventLogSession\]::GlobalSession\.ClearLog'
+      - '\bauditpol(\.exe)?\s+/(clear|remove)\b'
+      - '\b(sc(\.exe)?|Stop-Service|Set-Service)\b.*\beventlog\b.*\b(stop|disabled|config)\b'
+      - '\b(net(\.exe)?\s+stop|Stop-Service)\s+(-Name\s+)?eventlog\b'
+  log_files_removed:
+    kind: file.delete
+    data.path|re: '^[a-z]:\\windows\\system32\\winevt\\logs\\[^\\]+\.evtx$'
+  condition: clear_commands or log_files_removed
+fields:
+  - agent.name
+  - process.command_line
+  - data.path
+falsepositives:
+  - Lab machines reset between test runs
+level: high

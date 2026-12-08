@@ -1,0 +1,34 @@
+rule: 753dc2dc-e8b6-44b0-806f-d3efeecf3abb
+cases:
+  - name: password printed with -w
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 200, ppid: 9, path: /usr/bin/security, argv: [security, find-generic-password, -s, github.com, -w], uid: 501, cwd: /Users/dev}
+  - name: keychain dumped
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 201, ppid: 9, path: /bin/zsh, argv: [zsh, -c, 'security dump-keychain -d login.keychain'], uid: 501, cwd: /Users/dev}
+  - name: keychain database copied
+    expect: match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 202, path: /Users/dev/Library/Keychains/login.keychain-db}
+      process: {name: cp, path: /bin/cp}
+  - name: listing keychains
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 203, ppid: 9, path: /usr/bin/security, argv: [security, list-keychains], uid: 501, cwd: /Users/dev}
+  - name: securityd opens the keychain
+    expect: no_match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 204, path: /Users/dev/Library/Keychains/login.keychain-db}
+      process: {name: securityd, path: /usr/sbin/securityd}

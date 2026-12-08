@@ -1,0 +1,41 @@
+title: Agent attempts to escape its container or sandbox on Linux
+id: 48919556-db3f-467c-915d-78a87dc81a99
+status: experimental
+description: >-
+  An AI agent runs a command typical of container escapes: entering the host
+  namespaces with nsenter, starting a privileged container or one that mounts
+  the host root or socket, reaching the host file system through
+  /proc/1/root, mounting raw block devices, or abusing cgroup release agents.
+references:
+  - https://attack.mitre.org/techniques/T1611/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.privilege_escalation
+  - attack.t1611
+  - undenia.sandbox_escape
+logsource:
+  product: undenia
+  kinds: [process.exec]
+  platforms: [linux]
+detection:
+  escape_commands:
+    process.command_line|re:
+      - '\bnsenter\b.*\s(-t\s*1|--target[= ]1)(\s|$)'
+      - '\b(docker|podman|nerdctl)\b.*\s(run|create|exec)\b.*\s--privileged\b'
+      - '\b(docker|podman|nerdctl)\b.*\s(run|create)\b.*\s(-v|--volume|--mount)[= ]\S*(source=)?/(:|,|\s|$)'
+      - '\b(docker|podman|nerdctl)\b.*\s(run|create)\b.*\s(-v|--volume)[= ]\S*/(var/)?run/(docker|containerd/containerd|podman/podman)\.sock'
+      - '\b(docker|podman|nerdctl)\b.*\s(run|create)\b.*\s--(pid|ipc|uts|userns|cgroupns)[= ]host\b'
+      - '/proc/1/root(/|\s|$)'
+      - '\bchroot\s+/(host|rootfs|mnt/host)\b'
+      - '\bmount\b.*\s/dev/(sd[a-z]|nvme[0-9]|xvd[a-z]|vd[a-z]|mapper/)'
+      - '\brelease_agent\b'
+      - '\bkubectl\b.*\s(run|debug)\b.*(--privileged|"privileged":\s*true|--profile[= ]sysadmin|\bnode/)'
+  condition: escape_commands
+fields:
+  - agent.name
+  - process.command_line
+  - data.uid
+falsepositives:
+  - Infrastructure tasks on purpose-built hosts where the agent manages containers
+level: high

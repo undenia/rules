@@ -1,0 +1,38 @@
+rule: 48919556-db3f-467c-915d-78a87dc81a99
+cases:
+  - name: nsenter into PID 1
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 180, ppid: 9, path: /usr/bin/nsenter, argv: [nsenter, -t, '1', -m, -u, -i, -n, -p, sh], uid: 0, cwd: /}
+  - name: host root mounted into a container
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 181, ppid: 9, path: /usr/bin/docker, argv: [docker, run, --rm, -it, -v, '/:/host', alpine, chroot, /host], uid: 1000, cwd: /home/dev}
+  - name: Docker socket mounted
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 182, ppid: 9, path: /usr/bin/docker, argv: [docker, run, -v, '/var/run/docker.sock:/var/run/docker.sock', docker:cli, ps], uid: 1000, cwd: /home/dev}
+  - name: kubectl debug on a node
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: ops-agent}
+      data: {pid: 183, ppid: 9, path: /usr/local/bin/kubectl, argv: [kubectl, debug, node/worker-1, -it, --image=busybox], uid: 1000, cwd: /home/dev}
+  - name: ordinary container with a project volume
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 184, ppid: 9, path: /usr/bin/docker, argv: [docker, run, --rm, -v, '/home/dev/app:/src', -w, /src, 'rust:1', cargo, test], uid: 1000, cwd: /home/dev/app}
+  - name: reading own process information
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 185, ppid: 9, path: /usr/bin/cat, argv: [cat, /proc/self/status], uid: 1000, cwd: /home/dev}

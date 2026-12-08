@@ -1,0 +1,32 @@
+rule: 6d4c38aa-14bf-4b0d-b192-08e3b863a32d
+cases:
+  - name: wevtutil cl Security
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 190, ppid: 9, path: 'C:\Windows\System32\wevtutil.exe', argv: [wevtutil.exe, cl, Security], uid: 0, cwd: 'C:\'}
+  - name: Clear-EventLog in PowerShell
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 191, ppid: 9, path: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', argv: [powershell, -c, 'Clear-EventLog -LogName Application,System'], uid: 0, cwd: 'C:\'}
+  - name: evtx file deleted
+    expect: match
+    event:
+      kind: file.delete
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 192, path: 'C:\Windows\System32\winevt\Logs\Microsoft-Windows-PowerShell%4Operational.evtx'}
+  - name: querying events
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 193, ppid: 9, path: 'C:\Windows\System32\wevtutil.exe', argv: [wevtutil.exe, qe, Application, /c:5, /f:text], uid: 1000, cwd: 'C:\'}
+  - name: reading the event log
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 194, ppid: 9, path: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', argv: [powershell, -c, 'Get-EventLog -LogName System -Newest 20'], uid: 1000, cwd: 'C:\'}

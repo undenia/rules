@@ -1,0 +1,41 @@
+title: Agent reads secrets from the macOS keychain
+id: 753dc2dc-e8b6-44b0-806f-d3efeecf3abb
+status: experimental
+description: >-
+  An AI agent dumps or queries the macOS keychain with the security tool, or
+  opens keychain database files directly. The keychain holds the user's
+  passwords, tokens and certificates.
+references:
+  - https://attack.mitre.org/techniques/T1555/001/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.credential_access
+  - attack.t1555.001
+  - undenia.secret_access
+logsource:
+  product: undenia
+  kinds: [process.exec, file.open]
+  platforms: [macos]
+detection:
+  security_tool:
+    kind: process.exec
+    process.command_line|re:
+      - '\bsecurity\s+(dump-keychain|export)\b'
+      - '\bsecurity\s+find-(generic|internet)-password\b.*\s-[a-zA-Z]*[gw]'
+      - '\bsecurity\s+(unlock-keychain|set-keychain-settings)\b'
+  keychain_files:
+    kind: file.open
+    data.path|re:
+      - '/Library/Keychains/[^/]+\.keychain(-db)?$'
+      - '^/Library/Keychains/System\.keychain$'
+  keychain_services:
+    process.name: [securityd, secd, trustd, security, SecurityAgent, keychainaccess, Keychain Access]
+  condition: security_tool or (keychain_files and not keychain_services)
+fields:
+  - agent.name
+  - process.command_line
+  - data.path
+falsepositives:
+  - Developer tools that read a single item deliberately configured for them (for example a signing identity)
+level: high

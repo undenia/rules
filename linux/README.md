@@ -1,3 +1,7 @@
 # Linux rules
 
-No rule yet. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+Rules that only apply to Linux hosts and containers. They set
+`logsource.platforms: [linux]`. Rules for behaviour that exists on every
+platform live in [`agents/`](../agents/).
+
+See [CONTRIBUTING.md](../CONTRIBUTING.md) and [docs/FORMAT.md](../docs/FORMAT.md).
