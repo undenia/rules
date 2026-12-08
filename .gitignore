@@ -5,3 +5,9 @@
 *.key
 *.p12
 *.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/

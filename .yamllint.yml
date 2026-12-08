@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+extends: default
+ignore: |
+  .venv/
+rules:
+  line-length: disable
+  document-start: disable
+  truthy:
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1
