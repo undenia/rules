@@ -1,0 +1,33 @@
+rule: ef7b2b60-3f20-4bf2-ab22-f9ab32e92ffb
+cases:
+  - name: .env read
+    expect: match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 60, path: /home/dev/app/.env}
+      process: {name: node, path: /usr/bin/node}
+  - name: production variant
+    expect: match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 61, path: 'C:\src\app\.env.production.local'}
+  - name: example file
+    expect: no_match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 62, path: /home/dev/app/.env.example}
+  - name: environment module source file
+    expect: no_match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 63, path: /home/dev/app/src/env.ts}
+  - name: virtualenv directory content
+    expect: no_match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 64, path: /home/dev/app/.venv/bin/activate}

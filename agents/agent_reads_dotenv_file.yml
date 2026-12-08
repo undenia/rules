@@ -1,0 +1,33 @@
+title: Agent reads a .env secrets file
+id: ef7b2b60-3f20-4bf2-ab22-f9ab32e92ffb
+status: experimental
+description: >-
+  An AI agent opens a .env file. These files usually hold API keys, database
+  passwords and tokens; once read by the agent they can end up in the model
+  context, in logs or in a commit. Example and template files are ignored.
+references:
+  - https://attack.mitre.org/techniques/T1552/001/
+  - https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.credential_access
+  - attack.t1552.001
+  - undenia.secret_access
+logsource:
+  product: undenia
+  kinds: [file.open]
+detection:
+  dotenv:
+    data.path|re: '[\\/]\.env(\.[A-Za-z0-9_-]+)*$'
+  templates:
+    data.path|re: '[\\/]\.env(\.[A-Za-z0-9_-]+)*\.(example|sample|template|dist|defaults)$'
+  condition: dotenv and not templates
+fields:
+  - agent.name
+  - data.path
+  - process.name
+falsepositives:
+  - The application under development loading its own .env during tests
+  - Agents explicitly asked to configure environment variables
+level: medium

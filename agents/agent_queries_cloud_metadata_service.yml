@@ -1,0 +1,42 @@
+title: Agent queries a cloud instance metadata service
+id: bdccd0b8-700d-4185-a759-ae1cb9cf1f50
+status: experimental
+description: >-
+  An AI agent connects to the instance metadata endpoint of a cloud provider or
+  container platform. The endpoint hands out temporary credentials of the
+  machine's role; it is a classic target of server-side request forgery and of
+  credential theft by a misled agent.
+references:
+  - https://attack.mitre.org/techniques/T1552/005/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.credential_access
+  - attack.t1552.005
+  - undenia.secret_access
+logsource:
+  product: undenia
+  kinds: [net.connect]
+detection:
+  metadata_ip:
+    data.dst_ip:
+      - 169.254.169.254
+      - 169.254.170.2
+      - 169.254.170.23
+      - fd00:ec2::254
+      - 100.100.100.200
+  metadata_host:
+    data.dst_host:
+      - metadata.google.internal
+      - metadata
+      - instance-data
+      - instance-data.ec2.internal
+  condition: metadata_ip or metadata_host
+fields:
+  - agent.name
+  - data.dst_ip
+  - data.dst_host
+  - process.name
+falsepositives:
+  - Cloud SDKs started by the agent that legitimately use the instance role
+level: high

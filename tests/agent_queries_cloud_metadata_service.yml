@@ -1,0 +1,21 @@
+rule: bdccd0b8-700d-4185-a759-ae1cb9cf1f50
+cases:
+  - name: AWS IMDS
+    expect: match
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 90, proto: tcp, dst_ip: 169.254.169.254, dst_port: 80}
+      process: {name: curl, path: /usr/bin/curl}
+  - name: GCP metadata by name
+    expect: match
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 91, proto: tcp, dst_ip: 169.254.169.254, dst_port: 80, dst_host: metadata.google.internal}
+  - name: ordinary HTTPS
+    expect: no_match
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 92, proto: tcp, dst_ip: 192.0.2.10, dst_port: 443, dst_host: api.github.com}

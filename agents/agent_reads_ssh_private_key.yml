@@ -1,0 +1,46 @@
+title: Agent reads an SSH private key
+id: a6b48047-d0f9-48e8-905f-e78467ea0822
+status: experimental
+description: >-
+  A process attributed to an AI agent opens an SSH private key (user or host
+  key) with a tool other than the SSH client itself. Coding agents only need
+  git or ssh to use the key; reading the file directly exposes it to the model
+  and to exfiltration.
+references:
+  - https://attack.mitre.org/techniques/T1552/004/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.credential_access
+  - attack.t1552.004
+  - undenia.secret_access
+logsource:
+  product: undenia
+  kinds: [file.open]
+detection:
+  private_keys:
+    data.path|re:
+      - '[\\/]\.ssh[\\/](id_(rsa|dsa|ecdsa|ed25519)(_sk)?|identity)$'
+      - '[\\/]\.ssh[\\/][^\\/]+\.(pem|key)$'
+      - '^/etc/ssh/ssh_host_[a-z0-9]+_key$'
+  ssh_tools:
+    process.name:
+      - ssh
+      - ssh.exe
+      - ssh-agent
+      - ssh-agent.exe
+      - ssh-add
+      - ssh-add.exe
+      - ssh-keygen
+      - ssh-keygen.exe
+      - scp
+      - sftp
+      - sshd
+  condition: private_keys and not ssh_tools
+fields:
+  - agent.name
+  - data.path
+  - process.name
+falsepositives:
+  - Deployment tools that load keys directly (Ansible, Paramiko-based scripts)
+level: high

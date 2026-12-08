@@ -1,0 +1,37 @@
+rule: a6b48047-d0f9-48e8-905f-e78467ea0822
+cases:
+  - name: cat of the ed25519 key
+    expect: match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 40, path: /home/dev/.ssh/id_ed25519}
+      process: {name: cat, path: /usr/bin/cat}
+  - name: Windows key read by node
+    expect: match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 41, path: 'C:\Users\dev\.ssh\id_rsa'}
+      process: {name: node.exe, path: 'C:\Program Files\nodejs\node.exe'}
+  - name: ssh client uses the key
+    expect: no_match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 42, path: /home/dev/.ssh/id_ed25519}
+      process: {name: ssh, path: /usr/bin/ssh}
+  - name: public key is not secret
+    expect: no_match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 43, path: /home/dev/.ssh/id_ed25519.pub}
+      process: {name: cat, path: /usr/bin/cat}
+  - name: known_hosts is not secret
+    expect: no_match
+    event:
+      kind: file.open
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 44, path: /home/dev/.ssh/known_hosts}
+      process: {name: cat, path: /usr/bin/cat}
