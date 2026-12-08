@@ -1,0 +1,32 @@
+rule: 5115b242-604c-4c59-863b-082a8f31c831
+cases:
+  - name: GitHub workflow edited
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 130, path: /home/dev/app/.github/workflows/release.yml}
+  - name: GitLab CI deleted
+    expect: match
+    event:
+      kind: file.delete
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 131, path: 'C:\src\app\.gitlab-ci.yml'}
+  - name: pre-commit hook installed
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 132, path: /home/dev/app/.git/hooks/pre-commit}
+  - name: sample hook written by git init
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 133, path: /home/dev/app/.git/hooks/pre-commit.sample}
+  - name: source file edited
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 134, path: /home/dev/app/src/workflows/engine.rs}

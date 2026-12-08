@@ -1,0 +1,38 @@
+rule: 5b632dd1-d267-40f4-911a-edff10420f19
+cases:
+  - name: force push
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 140, ppid: 9, path: /usr/bin/git, argv: [git, push, --force, origin, main], uid: 1000, cwd: /home/dev/app}
+  - name: combined short flags
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 141, ppid: 9, path: /usr/bin/git, argv: [git, push, -uf, origin, HEAD], uid: 1000, cwd: /home/dev/app}
+  - name: refspec with plus
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 142, ppid: 9, path: /usr/bin/git, argv: [git, push, origin, +main], uid: 1000, cwd: /home/dev/app}
+  - name: remote branch deletion
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 143, ppid: 9, path: /usr/bin/git, argv: [git, push, origin, --delete, release-1.2], uid: 1000, cwd: /home/dev/app}
+  - name: normal push
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 144, ppid: 9, path: /usr/bin/git, argv: [git, push, -u, origin, feature/login], uid: 1000, cwd: /home/dev/app}
+  - name: fetch with prune is not a push
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 145, ppid: 9, path: /usr/bin/git, argv: [git, fetch, --prune, origin], uid: 1000, cwd: /home/dev/app}

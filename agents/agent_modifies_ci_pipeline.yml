@@ -1,0 +1,51 @@
+title: Agent modifies a CI pipeline or git hooks
+id: 5115b242-604c-4c59-863b-082a8f31c831
+status: experimental
+description: >-
+  An AI agent writes, deletes or renames a CI/CD pipeline definition or a git
+  hook. Pipelines run with deployment secrets and hooks run on every commit, so
+  a change there executes code far beyond the agent's session (poisoned
+  pipeline execution).
+references:
+  - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-04-Poisoned-Pipeline-Execution
+  - https://attack.mitre.org/techniques/T1195/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.persistence
+  - attack.initial_access
+  - attack.t1195
+  - undenia.supply_chain
+logsource:
+  product: undenia
+  kinds: [file.write, file.delete, file.rename]
+detection:
+  pipelines:
+    data.path|re:
+      - '[\\/]\.github[\\/](workflows|actions)[\\/]'
+      - '[\\/]\.github[\\/]dependabot\.ya?ml$'
+      - '[\\/]\.gitlab-ci\.ya?ml$'
+      - '[\\/]\.gitlab[\\/]ci[\\/]'
+      - '[\\/]Jenkinsfile$'
+      - '[\\/]\.circleci[\\/]'
+      - '[\\/]azure-pipelines\.ya?ml$'
+      - '[\\/]\.azure-pipelines[\\/]'
+      - '[\\/]\.buildkite[\\/]'
+      - '[\\/]bitbucket-pipelines\.yml$'
+      - '[\\/]\.drone\.ya?ml$'
+      - '[\\/]\.travis\.yml$'
+      - '[\\/]\.woodpecker(\.ya?ml|[\\/])'
+      - '[\\/]\.tekton[\\/]'
+      - '[\\/]cloudbuild\.ya?ml$'
+  git_hooks:
+    data.path|re: '[\\/]\.git[\\/]hooks[\\/][^\\/]+$'
+  sample_hooks:
+    data.path|endswith: .sample
+  condition: pipelines or (git_hooks and not sample_hooks)
+fields:
+  - agent.name
+  - data.path
+falsepositives:
+  - Tasks where the user asked the agent to change the CI configuration
+  - git clone or init writing sample hooks
+level: medium

@@ -1,0 +1,35 @@
+title: Agent force-pushes or deletes remote git history
+id: 5b632dd1-d267-40f4-911a-edff10420f19
+status: experimental
+description: >-
+  An AI agent force-pushes, mirrors or deletes branches and tags on a git
+  remote. This destroys other people's work and can erase the history that
+  shows what the agent changed.
+references:
+  - https://attack.mitre.org/techniques/T1485/
+  - https://attack.mitre.org/techniques/T1565/001/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.impact
+  - attack.t1485
+  - attack.t1565.001
+  - undenia.history_rewrite
+logsource:
+  product: undenia
+  kinds: [process.exec]
+detection:
+  destructive_push:
+    process.command_line|re:
+      - '\bgit\b.*\spush\b.*\s(--force|-f|--force-with-lease(=\S+)?|--mirror|--prune)(\s|$)'
+      - '\bgit\b.*\spush\b.*\s-[a-eg-zA-Z]*f[a-zA-Z]*(\s|$)'
+      - '\bgit\b.*\spush\b.*\s(--delete|-d)\s'
+      - '\bgit\b.*\spush\b\s+\S+\s+(\S+\s+)*[+:][A-Za-z0-9_./-]+'
+  condition: destructive_push
+fields:
+  - agent.name
+  - process.command_line
+  - data.cwd
+falsepositives:
+  - Rebasing a personal feature branch when the user asked for it
+level: medium
