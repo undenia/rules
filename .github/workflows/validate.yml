@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0
+# Validates every rule against the schema and runs every rule test with the
+# reference evaluator, plus the evaluator's own unit tests and lints.
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  RUFF_VERSION: "0.17.6"
+  YAMLLINT_VERSION: "1.38.0"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    name: Rules and tests (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install pinned dependencies (hash-checked)
+        run: |
+          python -m venv "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+      - name: Validate rules and run rule tests
+        run: '"${RUNNER_TEMP}/venv/bin/python" tools/validate.py -v'
+      - name: Unit tests of the evaluator and validator
+        run: '"${RUNNER_TEMP}/venv/bin/python" -m unittest discover -s tools -v'
+
+  lint:
+    name: Lint YAML and tooling
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: yamllint
+        run: uvx "yamllint@${YAMLLINT_VERSION}" --strict .
+      - name: ruff
+        run: |
+          uvx "ruff@${RUFF_VERSION}" check tools
+          uvx "ruff@${RUFF_VERSION}" format --check tools

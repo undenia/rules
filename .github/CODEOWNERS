@@ -1,0 +1,5 @@
+# Code owners: a review from an owner of every touched path is required.
+*              @michaelmarzouk
+/.github/      @michaelmarzouk
+/tools/        @michaelmarzouk
+/schema/       @michaelmarzouk
