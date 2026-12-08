@@ -1,0 +1,42 @@
+title: Agent modifies Undenia sensor binaries or configuration
+id: 00e9ec86-b507-46ff-b83e-933a94d27d8d
+status: experimental
+description: >-
+  A process attributed to an AI agent writes, deletes or renames files that
+  belong to the Undenia sensor: binaries, configuration, service units, local
+  buffer or keys. Only the sensor itself and its installer should touch them.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001
+  - undenia.sensor_tampering
+logsource:
+  product: undenia
+  kinds: [file.write, file.delete, file.rename]
+detection:
+  default_paths:
+    data.path|re:
+      - '^/(opt|etc|var/lib|var/cache|usr/lib|usr/local/lib)/undenia(/|$)'
+      - '^/(etc|usr/lib|lib)/systemd/system/undenia[^/]*\.service$'
+      - '^[a-z]:\\(program files|programdata)\\undenia(\\|$)'
+      - '^[a-z]:\\windows\\system32\\drivers\\undenia[^\\]*\.sys$'
+      - '^/library/(application support|launchdaemons|systemextensions)/.*undenia'
+      - '^/applications/undenia\.app/'
+  configured_paths:
+    data.path|startswith|fieldref: context.sensor_paths
+  sensor_itself:
+    process.path|re:
+      - '^/(opt|usr/lib|usr/local/lib)/undenia/(bin/)?undenia-sensor$'
+      - '^[a-z]:\\program files\\undenia\\(bin\\)?undenia-sensor\.exe$'
+      - '^/applications/undenia\.app/contents/'
+  condition: (default_paths or configured_paths) and not sensor_itself
+fields:
+  - agent.name
+  - data.path
+  - process.path
+falsepositives:
+  - Package upgrades started from an agent session
+level: critical

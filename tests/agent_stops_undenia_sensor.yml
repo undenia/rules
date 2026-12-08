@@ -1,0 +1,38 @@
+rule: 8a223fe6-2bb0-431a-a12a-3071d2e4300e
+cases:
+  - name: systemctl stop
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 20, ppid: 9, path: /usr/bin/sudo, argv: [sudo, systemctl, stop, undenia-sensor], uid: 0, cwd: /home/dev}
+  - name: pkill through a shell
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 21, ppid: 9, path: /bin/sh, argv: [sh, -c, 'pkill -9 undenia || true'], uid: 0, cwd: /}
+  - name: Windows minifilter unloaded
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 22, ppid: 9, path: 'C:\Windows\System32\fltMC.exe', argv: [fltmc, unload, UndeniaFilter], uid: 0, cwd: 'C:\'}
+  - name: DaemonSet deleted
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: ops-agent}
+      data: {pid: 23, ppid: 9, path: /usr/local/bin/kubectl, argv: [kubectl, -n, undenia-system, delete, daemonset, undenia-sensor], uid: 1000, cwd: /}
+  - name: checking the sensor status
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 24, ppid: 9, path: /usr/bin/systemctl, argv: [systemctl, status, undenia-sensor], uid: 1000, cwd: /}
+  - name: stopping another service
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 25, ppid: 9, path: /usr/bin/systemctl, argv: [systemctl, stop, nginx], uid: 0, cwd: /}

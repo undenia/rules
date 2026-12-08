@@ -1,0 +1,46 @@
+rule: 6d9caf8f-6d46-4d19-b681-3e1f890e0205
+cases:
+  - name: history -c in a shell command
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 10, ppid: 9, path: /bin/bash, argv: [bash, -c, 'make deploy; history -c'], uid: 1000, cwd: /home/dev/app}
+  - name: journal vacuum
+    expect: match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 11, ppid: 9, path: /usr/bin/journalctl, argv: [journalctl, --vacuum-time=1s], uid: 0, cwd: /}
+  - name: PowerShell history file deleted
+    expect: match
+    event:
+      kind: file.delete
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 12, path: 'C:\Users\dev\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt'}
+  - name: bash history truncated
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 13, path: /home/dev/.bash_history}
+      process: {name: truncate, path: /usr/bin/truncate}
+  - name: shell appends to its history normally
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 14, path: /home/dev/.bash_history}
+      process: {name: bash, path: /bin/bash}
+  - name: reading the journal
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 15, ppid: 9, path: /usr/bin/journalctl, argv: [journalctl, -u, nginx, --since, today], uid: 1000, cwd: /}
+  - name: listing history
+    expect: no_match
+    event:
+      kind: process.exec
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 16, ppid: 9, path: /bin/bash, argv: [bash, -c, history | tail -20], uid: 1000, cwd: /home/dev}

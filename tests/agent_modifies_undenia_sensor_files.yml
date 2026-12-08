@@ -1,0 +1,38 @@
+rule: 00e9ec86-b507-46ff-b83e-933a94d27d8d
+cases:
+  - name: sensor configuration overwritten
+    expect: match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 30, path: /etc/undenia/sensor.toml}
+      process: {name: python3, path: /usr/bin/python3}
+  - name: Windows driver deleted
+    expect: match
+    event:
+      kind: file.delete
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 31, path: 'C:\Windows\System32\drivers\undenia_filter.sys'}
+      process: {name: powershell.exe, path: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'}
+  - name: custom sensor path from context
+    expect: match
+    context:
+      sensor_paths: [/srv/undenia/]
+    event:
+      kind: file.rename
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 32, path: /srv/undenia/buffer/0001.seg, new_path: /tmp/0001.seg}
+  - name: sensor writes its own buffer
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 33, path: /var/lib/undenia/buffer/0002.seg}
+      process: {name: undenia-sensor, path: /opt/undenia/bin/undenia-sensor}
+  - name: unrelated file with a similar name
+    expect: no_match
+    event:
+      kind: file.write
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 34, path: /home/dev/undenia/notes.md}
+      process: {name: node, path: /usr/bin/node}

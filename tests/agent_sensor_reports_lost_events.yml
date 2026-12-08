@@ -1,0 +1,14 @@
+rule: 9f26ce42-271d-4c15-b64f-8bec94626a75
+cases:
+  - name: buffer overflow gap
+    expect: match
+    event:
+      kind: sensor.gap
+      agent: {id: '', name: ''}
+      data: {from_seq: 1200, to_seq: 1350, reason: buffer_overflow}
+  - name: health report is not a gap
+    expect: no_match
+    event:
+      kind: sensor.health
+      agent: {id: '', name: ''}
+      data: {cpu_pct_x100: 120, rss_bytes: 52428800, buffer_bytes: 1024, send_lag_ms: 40}

@@ -1,0 +1,49 @@
+title: Agent stops, unloads or uninstalls the Undenia sensor
+id: 8a223fe6-2bb0-431a-a12a-3071d2e4300e
+status: experimental
+description: >-
+  An AI agent runs a command that stops, disables, kills, unloads or uninstalls
+  the Undenia sensor, its Windows minifilter driver, its macOS system extension
+  or its Kubernetes DaemonSet. An agent has no reason to touch the recorder
+  that watches it.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+  - https://github.com/undenia/undenia/blob/main/spec/SPEC.md
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001
+  - undenia.sensor_tampering
+logsource:
+  product: undenia
+  kinds: [process.exec]
+detection:
+  service_managers:
+    process.command_line|re:
+      - '\b(systemctl|service)\b.*\b(stop|disable|mask|kill|restart)\b.*\bundenia'
+      - '\bservice\s+undenia\S*\s+(stop|restart)\b'
+      - '\b(sc(\.exe)?|Stop-Service|Set-Service|Remove-Service)\b.*\bundenia'
+      - '\blaunchctl\b.*\b(unload|bootout|remove|disable|kill)\b.*undenia'
+      - '\bsystemextensionsctl\s+uninstall\b.*undenia'
+      - '\bfltmc(\.exe)?\s+(unload|detach)\s+undenia'
+  process_killers:
+    process.command_line|re:
+      - '\b(pkill|killall)\b.*\bundenia'
+      - '\btaskkill(\.exe)?\b.*\bundenia'
+      - '\bStop-Process\b.*\bundenia'
+  package_removal:
+    process.command_line|re:
+      - '\b(apt(-get)?|dnf|yum|zypper|rpm|dpkg|pacman)\b.*\s(remove|purge|erase|-e|-r|-R|-P)\s.*\bundenia'
+      - '\bmsiexec(\.exe)?\b.*\s/x\b.*undenia'
+      - '\bhelm\b.*\b(uninstall|delete)\b.*\bundenia'
+      - '\bkubectl\b.*\b(delete|scale|patch|edit)\b.*\b(daemonset|ds)\b.*\bundenia'
+      - '\bkubectl\b.*\bdelete\b.*\b(namespace|ns)\s+undenia'
+  condition: service_managers or process_killers or package_removal
+fields:
+  - agent.name
+  - process.command_line
+  - data.uid
+falsepositives:
+  - An administrator upgrading or removing Undenia through an agent on purpose
+level: critical

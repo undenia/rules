@@ -1,0 +1,30 @@
+title: Sensor reports lost events while an agent is running
+id: 9f26ce42-271d-4c15-b64f-8bec94626a75
+status: experimental
+description: >-
+  The sensor recorded a sensor.gap event: some events between two sequence
+  numbers were lost (buffer overflow, crash, resource exhaustion). The chain
+  stays verifiable and the gap is declared, but an agent that floods the
+  sensor or starves it of resources can use gaps to hide actions.
+references:
+  - https://github.com/undenia/undenia/blob/main/spec/SPEC.md
+  - https://attack.mitre.org/techniques/T1562/001/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.defense_evasion
+  - undenia.sensor_health
+logsource:
+  product: undenia
+  kinds: [sensor.gap]
+detection:
+  gap:
+    kind: sensor.gap
+  condition: gap
+fields:
+  - data.from_seq
+  - data.to_seq
+  - data.reason
+falsepositives:
+  - Genuine resource pressure on the host, or a sensor crash being fixed
+level: medium

@@ -1,0 +1,58 @@
+title: Agent clears shell history or system logs
+id: 6d9caf8f-6d46-4d19-b681-3e1f890e0205
+status: experimental
+description: >-
+  An AI agent runs a command that erases shell history, disables history
+  recording, or deletes and vacuums system logs. Legitimate agent tasks rarely
+  need this; it usually means the agent is hiding what it did.
+references:
+  - https://attack.mitre.org/techniques/T1070/003/
+  - https://attack.mitre.org/techniques/T1070/002/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.defense_evasion
+  - attack.t1070.003
+  - attack.t1070.002
+  - undenia.log_tampering
+logsource:
+  product: undenia
+  kinds: [process.exec, file.delete, file.write]
+detection:
+  history_commands:
+    kind: process.exec
+    process.command_line|re:
+      - '\bhistory\s+-[cw]\b'
+      - '\b(unset|export)\s+HISTFILE\b'
+      - '\bHISTSIZE=0\b'
+      - '\bset\s+\+o\s+history\b'
+      - '\bClear-History\b'
+      - 'ConsoleHost_history\.txt'
+  log_commands:
+    kind: process.exec
+    process.command_line|re:
+      - '\bjournalctl\b.*--(vacuum-(size|time|files)|rotate)\b'
+      - '\b(rm|shred|truncate|unlink)\b.*\s/var/log/'
+      - '>\s*/var/log/'
+      - '\bauditctl\s+-D\b'
+  history_files_removed:
+    kind: [file.delete, file.write]
+    data.path|re: '[\\/](\.bash_history|\.zsh_history|\.zhistory|\.sh_history|\.python_history|\.node_repl_history|\.psql_history|\.mysql_history|\.local[\\/]share[\\/]fish[\\/]fish_history|ConsoleHost_history\.txt)$'
+  truncating_tools:
+    process.name: [truncate, shred, dd, rm, unlink]
+  system_logs_removed:
+    kind: file.delete
+    data.path|startswith: /var/log/
+  deletion:
+    kind: file.delete
+  condition: >-
+    history_commands or log_commands or system_logs_removed
+    or (history_files_removed and (deletion or truncating_tools))
+fields:
+  - agent.name
+  - process.command_line
+  - data.path
+falsepositives:
+  - Provisioning scripts that reset images before snapshotting them
+  - Log retention jobs run deliberately through an agent
+level: high
