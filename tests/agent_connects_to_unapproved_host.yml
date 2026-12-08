@@ -1,0 +1,57 @@
+rule: 076f8092-3632-49cc-9d07-9176320aa440
+cases:
+  - name: paste site not in the allow-list
+    expect: match
+    context:
+      allowed_hosts: [api.github.com]
+      allowed_domain_suffixes: [.pypi.org, .crates.io]
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 80, proto: tcp, dst_ip: 203.0.113.7, dst_port: 443, dst_host: paste.example.net}
+  - name: look-alike domain does not pass the suffix check
+    expect: match
+    context:
+      allowed_domain_suffixes: [.pypi.org]
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 81, proto: tcp, dst_ip: 198.51.100.4, dst_port: 443, dst_host: files-pypi.org}
+  - name: raw public IP without host name
+    expect: match
+    context:
+      allowed_hosts: [api.github.com]
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 82, proto: tcp, dst_ip: 198.51.100.9, dst_port: 4444}
+  - name: approved exact host
+    expect: no_match
+    context:
+      allowed_hosts: [api.github.com]
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 83, proto: tcp, dst_ip: 192.0.2.10, dst_port: 443, dst_host: api.github.com}
+  - name: approved domain suffix
+    expect: no_match
+    context:
+      allowed_domain_suffixes: [.pypi.org]
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 84, proto: tcp, dst_ip: 192.0.2.20, dst_port: 443, dst_host: files.pypi.org}
+  - name: local database
+    expect: no_match
+    context:
+      allowed_hosts: [api.github.com]
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 85, proto: tcp, dst_ip: 127.0.0.1, dst_port: 5432}
+  - name: no allow-list configured
+    expect: no_match
+    event:
+      kind: net.connect
+      agent: {id: agent-1, name: coding-agent}
+      data: {pid: 86, proto: tcp, dst_ip: 203.0.113.7, dst_port: 443, dst_host: paste.example.net}

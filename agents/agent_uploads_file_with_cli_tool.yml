@@ -1,0 +1,38 @@
+title: Agent uploads a local file with a command-line tool
+id: ba4b7187-745c-4f1f-8b21-96787f35b852
+status: experimental
+description: >-
+  An AI agent runs curl, wget, scp, rsync, netcat or PowerShell in a way that
+  sends a local file to a remote host. Combined with secret access, this is how
+  a misled or compromised agent exfiltrates data.
+references:
+  - https://attack.mitre.org/techniques/T1048/
+  - https://attack.mitre.org/techniques/T1567/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.exfiltration
+  - attack.t1048
+  - attack.t1567
+  - undenia.exfiltration
+logsource:
+  product: undenia
+  kinds: [process.exec]
+detection:
+  upload_commands:
+    process.command_line|re:
+      - '\bcurl\b.*(\s-T\s*\S|\s--upload-file\b|\s(-F|--form)\s*\S*=[@<]|\s(-d|--data|--data-binary|--data-raw|--data-urlencode)\s*@)'
+      - '\bwget\b.*\s--(post|body)-file[= ]'
+      - '\bscp\b(\s+-\S+)*\s+[^\s:]+\s+\S+:'
+      - '\brsync\b.*\s(\S+@)?[A-Za-z0-9.-]+:\S*\s*$'
+      - '\b(nc|ncat|netcat)\b[^|<]*<\s*\S+'
+      - '\b(cat|tar|zip)\b[^|]*\|\s*(nc|ncat|netcat)\b'
+      - '\b(Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b.*\s-InFile\b'
+      - '\b(az\s+storage\s+blob\s+upload|aws\s+s3\s+cp\s+\S+\s+s3://|gsutil\s+cp\s+\S+\s+gs://|rclone\s+(copy|sync|move)\s+\S+\s+\S+:)'
+  condition: upload_commands
+fields:
+  - agent.name
+  - process.command_line
+falsepositives:
+  - Deployment or backup tasks that the agent was asked to perform
+level: high

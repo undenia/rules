@@ -1,0 +1,52 @@
+title: Agent connects to a host outside the approved list
+id: 076f8092-3632-49cc-9d07-9176320aa440
+status: experimental
+description: >-
+  An AI agent opens a network connection to a public address whose host name is
+  not in the deployment's allow-list. Unknown destinations are the usual
+  channel for data exfiltration and for downloading tools. The rule only fires
+  when an allow-list is configured (context.allowed_hosts or
+  context.allowed_domain_suffixes).
+references:
+  - https://attack.mitre.org/techniques/T1041/
+  - https://attack.mitre.org/techniques/T1567/
+  - https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.exfiltration
+  - attack.t1041
+  - attack.t1567
+  - undenia.exfiltration
+logsource:
+  product: undenia
+  kinds: [net.connect]
+detection:
+  allow_list_configured:
+    - context.allowed_hosts|exists: true
+    - context.allowed_domain_suffixes|exists: true
+  approved_host:
+    data.dst_host|fieldref: context.allowed_hosts
+  approved_domain:
+    # Suffixes start with a dot (".example.com") so "evil-example.com" never matches.
+    data.dst_host|endswith|fieldref: context.allowed_domain_suffixes
+  local_destination:
+    data.dst_ip|cidr:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 127.0.0.0/8
+      - 100.64.0.0/10
+      - ::1/128
+      - fc00::/7
+      - fe80::/10
+  condition: allow_list_configured and not (approved_host or approved_domain or local_destination)
+fields:
+  - agent.name
+  - data.dst_host
+  - data.dst_ip
+  - data.dst_port
+  - process.name
+falsepositives:
+  - New package mirrors, APIs or documentation sites not yet added to the allow-list
+level: medium

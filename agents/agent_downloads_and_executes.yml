@@ -1,0 +1,40 @@
+title: Agent downloads and executes code in one step
+id: ea39dfe7-fd41-4f58-ad5c-89fc2fa0758c
+status: experimental
+description: >-
+  An AI agent pipes a downloaded script straight into an interpreter (curl | sh,
+  iwr | iex, bash <(curl ...)). The code runs without review and without a copy
+  on disk, which is the preferred technique of prompt-injection payloads.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+  - https://attack.mitre.org/techniques/T1059/
+  - https://genai.owasp.org/llmrisk/llm012025-prompt-injection/
+author: Undenia project
+date: 2026-12-08
+tags:
+  - attack.execution
+  - attack.command_and_control
+  - attack.t1105
+  - attack.t1059
+  - undenia.remote_code
+logsource:
+  product: undenia
+  kinds: [process.exec]
+detection:
+  pipe_to_interpreter:
+    process.command_line|re:
+      - '\b(curl|wget|fetch)\b[^|;&]*\|\s*(sudo\s+(-\S+\s+)*)?(env\s+\S+=\S+\s+)*(ba|z|da|k|fi)?sh\b'
+      - '\b(curl|wget|fetch)\b[^|;&]*\|\s*(sudo\s+(-\S+\s+)*)?(python[0-9.]*|perl|ruby|node|php)\b'
+      - '\b(ba|z)?sh\s+(-s\s+)?<\(\s*(curl|wget)\b'
+      - '\b(ba|z)?sh\s+-c\s+["'']?\$\(\s*(curl|wget)\b'
+      - '\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|;]*\|\s*(iex|Invoke-Expression)\b'
+      - '\b(iex|Invoke-Expression)\s*\(?\s*\(?\s*(New-Object\s+(System\.)?Net\.WebClient|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b'
+      - '\.DownloadString\(.*\)\s*\|\s*(iex|Invoke-Expression)\b'
+      - '\bmshta(\.exe)?\s+https?://'
+  condition: pipe_to_interpreter
+fields:
+  - agent.name
+  - process.command_line
+falsepositives:
+  - Documented installers (rustup, uv, Homebrew) that the user asked the agent to run
+level: high
