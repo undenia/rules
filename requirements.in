@@ -2,4 +2,4 @@
 # Direct dependencies of tools/validate.py. Regenerate requirements.txt with:
 #   uv pip compile requirements.in --generate-hashes --universal --python-version 3.11 -o requirements.txt
 jsonschema>=4.23,<5
-pyyaml>=6.0.2,<7
+pyyaml>=6.0.4,<7
